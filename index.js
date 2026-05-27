@@ -1,5 +1,5 @@
 import OpenAI from "openai"
-import { getCurrentWeather, getLocation } from "./tools.js"
+import { getCurrentWeather, getLocation, tools } from "./tools.js"
 
 const apiKey = localStorage.getItem("OPENAI_API_KEY")
 if (!apiKey) {
@@ -26,17 +26,23 @@ async function agent(query) {
     
     const MAX_ITERATIONS = 5
     
-    for (let i = 0; i < MAX_ITERATIONS; i++) {
-        console.log(`Iteration #${i + 1}`)
+    // for (let i = 0; i < MAX_ITERATIONS; i++) {
+    //     console.log(`Iteration #${i + 1}`)
         const response = await openai.chat.completions.create({
-            model: "gpt-3.5-turbo",
+            model: "gpt-3.5-turbo-1106",
             messages,
-            tools: []
+            tools
         })
 
-        const responseText = response.choices[0].message.content
-        console.log(responseText)
-    }
+        console.log(response.choices[0])
+        const { finish_reason: finishReason, message } = response.choices[0]
+        
+        if (finishReason === "stop") {
+            console.log(message.content)
+            console.log("AGENT ENDING")
+            return
+        }
+    // }
 }
 
 // console.log(await agent("What are some activity ideas that I can do this afternoon based on my location and weather?"))
