@@ -36,13 +36,21 @@ async function agent(query) {
 
         console.log(response.choices[0])
         const { finish_reason: finishReason, message } = response.choices[0]
+        const { tool_calls: toolCalls } = message
         
         if (finishReason === "stop") {
             console.log(message.content)
             console.log("AGENT ENDING")
             return
+        } else if (finishReason === "tool_calls") {
+            for (const toolCall of toolCalls) {
+                const functionName = toolCall.function.name
+                const functionToCall = availableFunctions[functionName]
+                const functionResponse = await functionToCall()
+                console.log(functionResponse)
+            }
         }
     // }
 }
 
-// console.log(await agent("What are some activity ideas that I can do this afternoon based on my location and weather?"))
+await agent("What's the current weather in Tokyo and New York City and Oslo?")
